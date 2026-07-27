@@ -13,8 +13,6 @@ additional optimization objective, it uses causal feature groups during
 offspring generation and mutation. The objectives account for prediction
 validity, distance from the original observation, and plausibility.
 
-The accompanying manuscript is available in
-[Action_CE__major_revision.pdf](Action_CE__major_revision.pdf).
 
 ## Repository contents
 
@@ -39,11 +37,6 @@ The main PlatEMO classes are:
 The supplied `.mat` files contain the trained prediction and Gaussian-process
 models used by the Credit example.
 
-> **Current dependency note:** `CECR_ANN.m` calls `repairCR`, and
-> `preprocessing_CR.m` calls `trainingPartitions`. These helper functions are
-> not currently tracked in this repository or supplied by MATLAB R2025b.
-> Copy the versions used in the experimental PlatEMO environment onto the
-> MATLAB path before running a clean installation.
 
 ## Installation
 
@@ -102,19 +95,27 @@ is needed:
 rng(1);
 ```
 
-## Causal-chain preprocessing
+## Markov Blanket analysis
 
-The causal chain is constructed independently from the dataset using Markov
-Blanket analysis. After the parent-and-child (PC) sets are identified, the
-resulting feature groups are hardcoded in `CECR/preprocessing_CR.m`. The
-PlatEMO problem class calls this preprocessing function, and the algorithm uses
-the stored groups to select causally related variables during offspring
-generation.
+The standalone Python reconstruction of the modified STMB analysis is in
+[`markov_blanket/`](markov_blanket/README.md). It discovers the target's
+parent-and-child set, maps spouse candidates to each PC member, and prints the
+one-based `containers.Map` definition expected by the MATLAB preprocessing
+code.
 
-The original standalone Markov Blanket analysis code is not included because
-it needs to be rewritten. This does **not** prevent the supplied Credit example
-from running: the PC sets produced for this dataset are already included in the
-preprocessing function.
+Run it independently from the repository root:
+
+```powershell
+python -m pip install -r markov_blanket/requirements.txt
+python markov_blanket/stmb.py CECR/german_credit.csv `
+  --target classification `
+  --output markov_blanket/credit_stmb.json
+```
+
+The generated structure depends on the CI-test threshold, continuous-feature
+discretization, and maximum conditioning-set size. Review and validate the
+output before replacing the causal groups hardcoded in
+`CECR/preprocessing_CR.m`.
 
 ## Scope
 
@@ -147,6 +148,3 @@ If you use this code, please cite:
   publisher = {Elsevier}
 }
 ```
-
-PlatEMO should also be acknowledged and cited in accordance with its
-documentation.
